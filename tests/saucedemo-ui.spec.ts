@@ -12,7 +12,7 @@ test.describe("Saucedemo login and checkout", () => {
   const checkoutPage = new CheckoutPage(page);
 
   await loginPage.goto();
-  await loginPage.login('standard_user', 'secret_sauce');
+  await loginPage.login(process.env.SAUCE_USER!, process.env.SAUCE_PASSWORD!);
   await expect(page).toHaveURL('https://www.saucedemo.com/inventory.html');
 
   await inventoryPage.sortBy('za');
@@ -30,7 +30,7 @@ test.describe("Saucedemo login and checkout", () => {
   test('login with wrong password shows error', async ({ page }) => {
   const loginPage = new LoginPage(page);
   await loginPage.goto();
-  await loginPage.login('standard_user', 'wrong_password');
+  await loginPage.login(process.env.SAUCE_USER!, 'wrong_password');
   await expect(loginPage.errorMessage()).toBeVisible();
   await expect(loginPage.errorMessage()).toContainText('Username and password do not match');
 });
