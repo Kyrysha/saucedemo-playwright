@@ -41,4 +41,39 @@ test.describe("Saucedemo login and checkout", () => {
   await loginPage.clickLoginButton();
   await expect(loginPage.errorMessage()).toContainText('Username is required');
 });
+test('locked out user cannot log in', async ({ page }) => {
+  const loginPage = new LoginPage(page);
+  await loginPage.goto();
+  await loginPage.login('locked_out_user', process.env.SAUCE_PASSWORD!);
+  await expect(loginPage.errorMessage()).toContainText('locked out');
+});
+test('remove item from cart', async ({ page }) => {
+  const loginPage = new LoginPage(page);
+  const inventoryPage = new InventoryPage(page);
+  const cartPage = new CartPage(page);
+
+  await loginPage.goto();
+  await loginPage.login(process.env.SAUCE_USER!, process.env.SAUCE_PASSWORD!);
+  await inventoryPage.addToCart('sauce-labs-onesie');
+  await inventoryPage.openCart();
+  await expect(cartPage.cartItems()).toHaveCount(1);
+  await cartPage.removeItem('sauce-labs-onesie');
+  await expect(cartPage.cartItems()).toHaveCount(0);
+});
+test('order total is calculated correctly', async ({ page }) => {
+  const loginPage = new LoginPage(page);
+  const inventoryPage = new InventoryPage(page);
+  const cartPage = new CartPage(page);
+  const checkoutPage = new CheckoutPage(page);
+
+  await loginPage.goto();
+  await loginPage.login(process.env.SAUCE_USER!, process.env.SAUCE_PASSWORD!);
+  await inventoryPage.addToCart('sauce-labs-onesie');
+  await inventoryPage.addToCart('test.allthethings()-t-shirt-(red)');
+  await inventoryPage.openCart();
+  await cartPage.checkout();
+  await checkoutPage.fillInfo('Test', 'Testing', '000');
+  await checkoutPage.clickContinue();
+  await expect(page.locator('[data-test="subtotal-label"]')).toContainText('Item total: $23.98');
+});
 });
