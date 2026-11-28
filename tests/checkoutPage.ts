@@ -24,4 +24,7 @@ export class CheckoutPage {
   completeHeader() {
     return this.page.locator('.complete-header');
   }
+  subtotalLabel() {
+  return this.page.locator('[data-test="subtotal-label"]');
+}
 }

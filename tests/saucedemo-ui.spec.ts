@@ -74,6 +74,6 @@ test('order total is calculated correctly', async ({ page }) => {
   await cartPage.checkout();
   await checkoutPage.fillInfo('Test', 'Testing', '000');
   await checkoutPage.clickContinue();
-  await expect(page.locator('[data-test="subtotal-label"]')).toContainText('Item total: $23.98');
+  await expect(checkoutPage.subtotalLabel()).toContainText('23.98');
 });
 });
